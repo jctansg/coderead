@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CodeRead: pembaca kode QR dan barcode</title>
+<meta name="description" content="Baca kode QR dan barcode dari kamera, foto, atau file gambar. Tautan, JSON, Wi-Fi, kontak, pembayaran, kode EAN dan UPC serta lainnya didekode dan diformat di perangkatmu.">
+<meta name="keywords" content="pembaca kode QR, pemindai barcode, pindai kode QR, pembaca QR online, pembaca barcode, pemindai EAN UPC, kode QR dari foto, pemindai QR gratis, pembaca QR privat">
+<meta name="author" content="CodeRead">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://jctansg.github.io/coderead/id.html">
+<link rel="alternate" hreflang="en" href="https://jctansg.github.io/coderead/">
+<link rel="alternate" hreflang="zh" href="https://jctansg.github.io/coderead/zh.html">
+<link rel="alternate" hreflang="hi" href="https://jctansg.github.io/coderead/hi.html">
+<link rel="alternate" hreflang="es" href="https://jctansg.github.io/coderead/es.html">
+<link rel="alternate" hreflang="fr" href="https://jctansg.github.io/coderead/fr.html">
+<link rel="alternate" hreflang="id" href="https://jctansg.github.io/coderead/id.html">
+<link rel="alternate" hreflang="pt" href="https://jctansg.github.io/coderead/pt.html">
+<link rel="alternate" hreflang="ru" href="https://jctansg.github.io/coderead/ru.html">
+<link rel="alternate" hreflang="ar" href="https://jctansg.github.io/coderead/ar.html">
+<link rel="alternate" hreflang="ja" href="https://jctansg.github.io/coderead/ja.html">
+<link rel="alternate" hreflang="ko" href="https://jctansg.github.io/coderead/ko.html">
+<link rel="alternate" hreflang="vn" href="https://jctansg.github.io/coderead/vn.html">
+<link rel="alternate" hreflang="x-default" href="https://jctansg.github.io/coderead/">
+<meta property="og:url" content="https://jctansg.github.io/coderead/id.html">
+<meta property="og:title" content="CodeRead: pembaca kode QR dan barcode">
+<meta property="og:description" content="Baca kode QR dan barcode dari kamera, foto, atau file gambar. Tautan, JSON, Wi-Fi, kontak, pembayaran, kode EAN dan UPC serta lainnya didekode dan diformat di perangkatmu.">
+<meta property="og:site_name" content="CodeRead">
+<meta property="og:locale" content="id_ID">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="ar_SA">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:image" content="https://jctansg.github.io/coderead/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="CodeRead: pembaca kode QR dan barcode">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CodeRead: pembaca kode QR dan barcode">
+<meta name="twitter:description" content="Baca kode QR dan barcode dari kamera, foto, atau file gambar. Tautan, JSON, Wi-Fi, kontak, pembayaran, kode EAN dan UPC serta lainnya didekode dan diformat di perangkatmu.">
+<meta name="twitter:image" content="https://jctansg.github.io/coderead/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "url": "https://jctansg.github.io/coderead/id.html",
+  "inLanguage": "id",
+  "name": "CodeRead",
+  "description": "Baca kode QR dan barcode dari kamera, foto, atau file gambar. Tautan, JSON, Wi-Fi, kontak, pembayaran, kode EAN dan UPC serta lainnya didekode dan diformat di perangkatmu.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript and camera access for live scanning",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "featureList": [
+    "Live camera scanning plus photo and image upload",
+    "QR codes and barcodes: EAN, UPC, Code 128, Code 39, ITF and more",
+    "Structured payloads: links, JSON, Wi-Fi, contacts, calendar, payments",
+    "100% private — everything is decoded on your device"
+  ]
+}
+</script>
+<meta name="theme-color" content="#f5f7fc" id="themeColor">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script>
+(function () {
+  // Light is the default theme; an explicit choice is remembered.
+  var t = 'light';
+  try { t = localStorage.getItem('coderead:theme') || ''; } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  var m = document.getElementById('themeColor');
+  if (m) m.setAttribute('content', t === 'dark' ? '#070b14' : '#f5f7fc');
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1 1 0 0 0 .8-.4l.9-1.2a1 1 0 0 1 .8-.4h4.6a1 1 0 0 1 .8.4l.9 1.2a1 1 0 0 0 .8.4h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3L15 13.5l5 4.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M6 11.5v6A2.5 2.5 0 0 0 8.5 20h7a2.5 2.5 0 0 0 2.5-2.5v-6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8"/><path d="M17 14v3.5a2.5 2.5 0 0 1-2.5 2.5h-8A2.5 2.5 0 0 1 4 17.5v-8A2.5 2.5 0 0 1 6.5 7H10"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="m7 7 .8 11a2 2 0 0 0 2 1.9h4.4a2 2 0 0 0 2-1.9L17 7"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24"><path d="M13 3 5.5 13.5H11L10 21l7.5-10.5H12z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-braces" viewBox="0 0 24 24"><path d="M9 4.5C7 4.5 6.5 5.5 6.5 7v2.2c0 1.2-.6 2.3-2 2.8 1.4.5 2 1.6 2 2.8V17c0 1.5.5 2.5 2.5 2.5M15 4.5c2 0 2.5 1 2.5 2.5v2.2c0 1.2.6 2.3 2 2.8-1.4.5-2 1.6-2 2.8V17c0 1.5-.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 9.5a12 12 0 0 1 16 0M7 13a7.5 7.5 0 0 1 10 0M10 16.4a3.2 3.2 0 0 1 4 0"/><circle cx="12" cy="19" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-contact" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16.2c.6-1.4 1.7-2 3-2s2.4.6 3 2M14.5 10H18M14.5 13.5H18"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m4.5 8 7.5 5.5L19.5 8"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 4h2.6l1.4 3.6-1.8 1.2a11 11 0 0 0 5.5 5.5l1.2-1.8 3.6 1.4v2.6A2.5 2.5 0 0 1 16.5 19 12.5 12.5 0 0 1 5 7.5 2.5 2.5 0 0 1 6.5 4z"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M5.5 5h13A2.5 2.5 0 0 1 21 7.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17h-1A2.5 2.5 0 0 1 3 14.5v-7A2.5 2.5 0 0 1 5.5 5z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0C5.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 2.5 2.5M14 9l2 2"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.3c-.4-.8-1.4-1.3-2.8-1.3-1.6 0-2.7.8-2.7 2 0 3 5.6 1.4 5.6 4.1 0 1.2-1.2 2-2.9 2-1.5 0-2.6-.6-3-1.6M12 6.5V8m0 8v1.5"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.2 2.8 7.5 7 9 4.2-1.5 7-4.8 7-9V6z"/><path d="M12 8.5v4M12 15.5v.1"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h6.5L18.5 8v10.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M13.5 3.5V8h5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m9 8-4 4 4 4M15 8l4 4-4 4M13.5 5.5l-3 13"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.8" cy="7" r=".8" fill="currentColor"/><circle cx="4.8" cy="12" r=".8" fill="currentColor"/><circle cx="4.8" cy="17" r=".8" fill="currentColor"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6.5h14M12 6.5V19M9 19h6"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M4 4l16 16M10 6a9 9 0 0 1 2-.2c6 0 9.500 6.200 9.500 6.200a15 15 0 0 1-3 3.700M6.300 7.500A15 15 0 0 0 2.500 12S6 18.200 12 18.200c1.300 0 2.500-.3 3.500-.7M9.900 9.900a3 3 0 0 0 4.200 4.200"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 19.500h18z"/><path d="M12 10v4.500M12 17.200v.1"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.1 14.9a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.56 1z"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 6.5v11M7.5 6.5v11M11 6.5v7.5M14.5 6.5v11M18 6.5v7.5M21 6.5v11"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo-badge"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V6.5A2.5 2.5 0 0 1 6.5 4H9M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15"/><circle cx="12" cy="12" r="2.2"/></svg></span>
+    <span>CodeRead</span>
+  </div>
+  <div class="top-actions">
+    <div class="lang-select" id="langSelect">
+      <button class="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <span class="lang-full">English</span><span class="lang-code">EN</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="lang-menu" role="listbox" hidden>
+        <li role="option" data-value="index.html" data-full="English" data-code="EN" aria-selected="true">English</li>
+        <li role="option" data-value="zh.html" data-full="中文" data-code="ZH" aria-selected="false">中文</li>
+        <li role="option" data-value="hi.html" data-full="हिन्दी" data-code="HI" aria-selected="false">हिन्दी</li>
+        <li role="option" data-value="es.html" data-full="Español" data-code="ES" aria-selected="false">Español</li>
+        <li role="option" data-value="fr.html" data-full="Français" data-code="FR" aria-selected="false">Français</li>
+        <li role="option" data-value="id.html" data-full="Bahasa Indonesia" data-code="ID" aria-selected="false">Bahasa Indonesia</li>
+        <li role="option" data-value="pt.html" data-full="Português" data-code="PT" aria-selected="false">Português</li>
+        <li role="option" data-value="ru.html" data-full="Русский" data-code="RU" aria-selected="false">Русский</li>
+        <li role="option" data-value="ar.html" data-full="العربية" data-code="AR" aria-selected="false">العربية</li>
+        <li role="option" data-value="ja.html" data-full="日本語" data-code="JA" aria-selected="false">日本語</li>
+        <li role="option" data-value="ko.html" data-full="한국어" data-code="KO" aria-selected="false">한국어</li>
+        <li role="option" data-value="vn.html" data-full="Tiếng Việt" data-code="VN" aria-selected="false">Tiếng Việt</li>
+      </ul>
+    </div>
+    <button class="shareBtn" id="shareBtn" type="button" data-i18n-attr="aria-label:nav.share;title:nav.share" aria-label="Share" title="Share">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <span class="shareTxt" data-i18n="nav.share">Share</span>
+    </button>
+    <button class="icon-btn" id="btnSettings" type="button" data-i18n-attr="aria-label:nav.settings" aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg></button>
+    <button class="icon-btn" id="btnHistory" type="button" data-i18n-attr="aria-label:nav.history" aria-label="Scan history"><svg class="ic"><use href="#i-history"/></svg><span class="count" id="histCount" hidden>0</span></button>
+    <button class="icon-btn" id="btnTheme" type="button" data-i18n-attr="aria-label:nav.themeAria" aria-label="Switch between light and dark theme"><svg class="ic i-sun"><use href="#i-sun"/></svg><svg class="ic i-moon"><use href="#i-moon"/></svg></button>
+  </div>
+</header>
+
+<main class="app">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow" data-i18n="hero.eyebrow">On-device QR &amp; barcode reader</div>
+      <h1 data-i18n-html="hero.h1">Scan a <em>code</em></h1>
+      <p data-i18n="hero.desc">QR codes and barcodes, from your camera, a photo or an image file. Links, JSON, Wi-Fi, contacts, payments and product codes are decoded and formatted right here — never uploaded.</p>
+      <ul class="trust">
+        <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="trust.camera">Camera, photo or file</span></li>
+        <li><svg class="ic"><use href="#i-shield"/></svg><span data-i18n="trust.ondevice">Decoded on this device</span></li>
+        <li><svg class="ic"><use href="#i-lock"/></svg><span data-i18n="trust.signup">No sign-up</span></li>
+      </ul>
+    </div>
+    <section class="scanner" data-i18n-attr="aria-label:scanner.aria" aria-label="Scanner">
+    <div class="stage" id="stage" data-state="idle">
+
+      <div class="panel p-idle">
+        <div class="vf" data-kind="qr" aria-hidden="true">
+          <div class="vf-glyph" id="glyph"></div>
+          <span class="vf-c a"></span><span class="vf-c b"></span><span class="vf-c c"></span><span class="vf-c d"></span>
+          <span class="vf-laser"></span>
+        </div>
+        <div class="vf-swap" role="group" data-i18n-attr="aria-label:vf.groupAria" aria-label="Preview which code type can be scanned">
+          <button type="button" data-kind="qr" aria-pressed="true"><svg class="ic"><use href="#i-scan"/></svg><span data-i18n="vf.qr">QR code</span></button>
+          <button type="button" data-kind="barcode" aria-pressed="false"><svg class="ic"><use href="#i-barcode"/></svg><span data-i18n="vf.barcode">Barcode</span></button>
+        </div>
+        <div class="actions">
+          <button class="btn primary lg span2" id="btnCamera" type="button"><svg class="ic"><use href="#i-scan"/></svg><span data-i18n="idle.camera">Use camera</span></button>
+          <button class="btn soft lg" id="btnPhoto" type="button"><svg class="ic"><use href="#i-camera"/></svg><span data-i18n="idle.photo">Take photo</span></button>
+          <button class="btn soft lg" id="btnUpload" type="button"><svg class="ic"><use href="#i-image"/></svg><span data-i18n="idle.upload">Upload image</span></button>
+        </div>
+        <p class="camerr" id="camErr" role="alert" hidden></p>
+        <p class="hint" data-i18n="idle.hint">You can also drop an image on this page, or paste an image or text from your clipboard.</p>
+      </div>
+
+      <div class="panel p-live">
+        <div class="live">
+          <video id="video" playsinline muted autoplay></video>
+          <div class="coderead"><i class="laser"></i><span class="rc a"></span><span class="rc b"></span><span class="rc c"></span><span class="rc d"></span></div>
+          <div class="live-top">
+            <span class="pill-glass" id="liveStatus" data-i18n="live.starting">Starting camera</span>
+            <button class="glass" id="btnLiveClose" type="button" data-i18n-attr="aria-label:live.close" aria-label="Close camera"><svg class="ic"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="live-bottom">
+            <div class="zoom" id="zoomWrap" hidden><input type="range" id="zoom" data-i18n-attr="aria-label:live.zoom" aria-label="Zoom" min="1" max="4" step="0.1" value="1"></div>
+            <div class="ctrls">
+              <div><button class="glass" id="btnTorch" type="button" aria-pressed="false" data-i18n-attr="aria-label:live.torch" aria-label="Torch" hidden><svg class="ic"><use href="#i-torch"/></svg></button></div>
+              <button class="shutter" id="btnShutter" type="button" data-i18n-attr="aria-label:live.shutter" aria-label="Take a photo and scan it"><span></span></button>
+              <div><button class="glass" id="btnFlip" type="button" data-i18n-attr="aria-label:live.flip" aria-label="Switch camera" hidden><svg class="ic"><use href="#i-flip"/></svg></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel p-preview">
+        <div class="pv-wrap">
+          <div class="pv" id="pv"></div>
+          <div class="busy" id="busy" hidden><div class="spin"></div><p id="busyText" data-i18n="preview.reading">Reading image</p></div>
+        </div>
+        <div class="nofind" id="nofind" hidden>
+          <div class="nf-icon"><svg class="ic"><use href="#i-alert"/></svg></div>
+          <div><h2 id="nfTitle" data-i18n="preview.notFoundTitle">No QR code found</h2><p id="nfText"></p></div>
+        </div>
+        <div class="pv-bar">
+          <p class="pv-info" id="pvInfo"></p>
+          <button class="btn soft" id="btnAgain" type="button"><svg class="ic"><use href="#i-scan"/></svg><span data-i18n="preview.again">Scan another</span></button>
+        </div>
+      </div>
+
+    </div>
+    </section>
+  </section>
+
+  <section class="output" id="output" data-i18n-attr="aria-label:output.aria" aria-label="Result">
+    <div id="results" hidden></div>
+    <div class="formats" id="empty">
+      <div class="eyebrow" data-i18n="fmt.eyebrow">Supported formats</div>
+      <h2 data-i18n="fmt.h2">What it can read</h2>
+      <p data-i18n="fmt.desc">Anything a QR code or barcode can hold. Structured content is recognised and laid out so you can act on it.</p>
+      <ul class="fmt">
+        <li><svg class="ic"><use href="#i-link"/></svg><div><b data-i18n="fmt.f1t">Web links</b><span data-i18n="fmt.f1d">Safety checks, domain highlighting, tracking clean-up</span></div></li>
+        <li><svg class="ic"><use href="#i-braces"/></svg><div><b data-i18n="fmt.f2t">JSON</b><span data-i18n="fmt.f2d">Collapsible tree or formatted text</span></div></li>
+        <li><svg class="ic"><use href="#i-wifi"/></svg><div><b data-i18n="fmt.f3t">Wi-Fi networks</b><span data-i18n="fmt.f3d">Name, security and a hidden password</span></div></li>
+        <li><svg class="ic"><use href="#i-contact"/></svg><div><b data-i18n="fmt.f4t">Contacts</b><span data-i18n="fmt.f4d">vCard and MeCard, saved as .vcf</span></div></li>
+        <li><svg class="ic"><use href="#i-calendar"/></svg><div><b data-i18n="fmt.f5t">Calendar events</b><span data-i18n="fmt.f5d">Dates in your time zone, saved as .ics</span></div></li>
+        <li><svg class="ic"><use href="#i-mail"/></svg><div><b data-i18n="fmt.f6t">Email, phone and SMS</b><span data-i18n="fmt.f6d">mailto, tel, sms and MATMSG</span></div></li>
+        <li><svg class="ic"><use href="#i-pin"/></svg><div><b data-i18n="fmt.f7t">Map locations</b><span data-i18n="fmt.f7d">Coordinates with map links</span></div></li>
+        <li><svg class="ic"><use href="#i-key"/></svg><div><b data-i18n="fmt.f8t">One-time passwords</b><span data-i18n="fmt.f8d">Authenticator setup codes with a live code</span></div></li>
+        <li><svg class="ic"><use href="#i-card"/></svg><div><b data-i18n="fmt.f9t">Payments</b><span data-i18n="fmt.f9d">PayNow and SGQR, UPI, SEPA, crypto</span></div></li>
+        <li><svg class="ic"><use href="#i-shield"/></svg><div><b data-i18n="fmt.f10t">Tokens and encodings</b><span data-i18n="fmt.f10d">JWT and Base64, decoded</span></div></li>
+        <li><svg class="ic"><use href="#i-table"/></svg><div><b data-i18n="fmt.f11t">Tables and markup</b><span data-i18n="fmt.f11d">CSV, XML and key-value text</span></div></li>
+        <li><svg class="ic"><use href="#i-barcode"/></svg><div><b data-i18n="fmt.f12t">Barcodes</b><span data-i18n="fmt.f12d">EAN-13, EAN-8, UPC, Code 128, Code 39 and ITF</span></div></li>
+        <li><svg class="ic"><use href="#i-hash"/></svg><div><b data-i18n="fmt.f13t">Product numbers</b><span data-i18n="fmt.f13d">EAN, UPC and ISBN with check digit</span></div></li>
+      </ul>
+      <p class="foot"><svg class="ic"><use href="#i-lock"/></svg><span data-i18n="fmt.foot">Images are decoded in your browser. Nothing is sent anywhere, and history stays on this device.</span></p>
+    </div>
+  </section>
+</main>
+<footer class="siteFoot">
+  <div class="footRow">
+    <div class="footIcons">
+      <button class="footIcon" id="footShare" type="button" data-i18n-attr="aria-label:foot.share;title:foot.share" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+      <button class="footIcon" id="contactBtn" data-contact-open type="button" data-i18n-attr="aria-label:foot.contact;title:foot.contact" aria-label="Contact" title="Contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></button>
+      <a class="footIcon" href="https://github.com/jctansg" target="_blank" rel="noopener" data-i18n-attr="aria-label:foot.gh;title:foot.gh" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.11-.74.4-1.25.72-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-head">
+    <h2 id="sheetTitle" data-i18n="dlg.history">History</h2>
+    <button class="icon-btn" id="sheetClose" type="button" data-i18n-attr="aria-label:dlg.close" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <ul class="hist" id="histList"></ul>
+    <p class="hist-empty" id="histEmpty" data-i18n="dlg.histEmpty">Scans you make will show up here.</p>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn soft sm" id="expJson" type="button"><svg class="ic"><use href="#i-download"/></svg>JSON</button>
+    <button class="btn soft sm" id="expCsv" type="button"><svg class="ic"><use href="#i-download"/></svg>CSV</button>
+    <button class="btn ghost sm danger" id="clearAll" type="button"><svg class="ic"><use href="#i-trash"/></svg>Clear history</button>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="sheetSettings" aria-labelledby="settingsTitle">
+  <div class="sheet-head">
+    <h2 id="settingsTitle" data-i18n="dlg.settings">Settings</h2>
+    <button class="icon-btn" id="settingsClose" type="button" data-i18n-attr="aria-label:dlg.close" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <div class="settings">
+      <label class="sw"><span><span data-i18n="set.save">Save scan history</span><small data-i18n="set.saveSub">Stored only in this browser</small></span><input type="checkbox" id="setSave"><span class="track"></span></label>
+      <label class="sw"><span data-i18n="set.beep">Beep on scan</span><input type="checkbox" id="setBeep"><span class="track"></span></label>
+      <label class="sw"><span data-i18n="set.vibrate">Vibrate on scan</span><input type="checkbox" id="setVibrate"><span class="track"></span></label>
+    </div>
+    <p class="settings-note" data-i18n="set.note">Settings and history stay in this browser. Scanned data is never uploaded.</p>
+  </div>
+</dialog>
+
+<div class="dropveil" aria-hidden="true"><div data-i18n="drop.veil">Drop the image to scan it</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<p class="sr" id="srStatus" role="status" aria-live="polite"></p>
+<input type="file" id="fileUpload" accept="image/*" hidden>
+<input type="file" id="filePhoto" accept="image/*" capture="environment" hidden>
+<noscript><p style="padding:24px;text-align:center" data-i18n="noscript.text">CodeRead needs JavaScript to read QR codes and barcodes.</p></noscript>
+<script src="vendor/jsqr.js" defer></script>
+<div class="contactSheet" id="contactSheet" hidden>
+  <div class="contactBackdrop" data-close-contact></div>
+  <div class="contactPanel" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+    <div class="contactHead">
+      <div class="contactTitleWrap">
+        <span class="contactBadge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg></span>
+        <h2 id="contactTitle" data-i18n="contact.title">Contact</h2>
+      </div>
+      <button class="contactClose" type="button" data-close-contact aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="contactForm" novalidate>
+      <label class="cField"><span data-i18n="contact.name">Name</span>
+        <input class="cInput" id="cfName" name="name" type="text" required maxlength="100" autocomplete="name">
+      </label>
+      <label class="cField"><span data-i18n="contact.email">Email</span>
+        <input class="cInput" id="cfEmail" name="email" type="email" required maxlength="200" autocomplete="email">
+      </label>
+      <label class="cField"><span data-i18n="contact.message">Message</span>
+        <textarea class="cInput" id="cfMessage" name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+      </label>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="cSend" id="cfSend" type="submit"><span data-i18n="contact.send">Send</span></button>
+      <p class="cStatus" id="contactStatus" role="status" hidden></p>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
