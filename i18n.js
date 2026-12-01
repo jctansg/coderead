@@ -5346,7 +5346,12 @@ const STR = {
 
 const dict = STR[LANG] || STR.en;
 
-// Translate a key, substituting {name}-style placeholders from `vars`.
+/**
+ * Translate a dictionary key for the page's language.
+ * @param {string} key - dictionary key (e.g. 'toast.copied')
+ * @param {object} [vars] - optional {name} placeholder substitutions
+ * @returns {string} translated string; falls back to English, then the key itself
+ */
 export function t(key, vars) {
   let s = dict[key] !== undefined ? dict[key] : STR.en[key];
   if (s === undefined) s = key;
@@ -5356,16 +5361,27 @@ export function t(key, vars) {
   return s;
 }
 
-// Plural helper: tp(n, 'key', vars) → dict['key.one'] when n === 1,
-// otherwise dict['key.many']; {n} is always available to the template.
+/**
+ * Plural helper: pick the '.one' or '.many' variant of a key by count.
+ * @param {number} n - count deciding singular vs plural
+ * @param {string} key - base dictionary key (e.g. 'json.key')
+ * @param {object} [vars] - optional {name} placeholder substitutions; {n} is always available
+ * @returns {string} translated plural string
+ */
 export function tp(n, key, vars) {
   const v = Object.assign({ n: n }, vars || {});
   return t(n === 1 ? key + '.one' : key + '.many', v);
 }
 
-// Walk the DOM once and translate every element carrying a data-i18n*
-// attribute. Safe to call at module evaluation — module scripts run after
-// the document is parsed.
+/**
+ * Walk the DOM once and translate every element carrying a data-i18n*
+ * attribute. Safe to call at module evaluation — module scripts run
+ * after the document is parsed.
+ * Handles three attribute forms:
+ *   data-i18n      → textContent (plain text only)
+ *   data-i18n-html → innerHTML (values may contain markup)
+ *   data-i18n-attr → "attr:key;attr:key" pairs set via setAttribute
+ */
 export function applyStaticI18n() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.getAttribute('data-i18n'));

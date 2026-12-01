@@ -23,10 +23,22 @@ applyStaticI18n();
 (function () {
   'use strict';
 
+  /**
+   * Query-selector shorthand for a single element.
+   * @param {string} s - CSS selector
+   * @param {Element|Document} [r] - scope to search within (defaults to document)
+   * @returns {Element|null} first match or null
+   */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var NS = 'http://www.w3.org/2000/svg';
 
   /* ------------------------------------------------------------ tiny DOM helpers (all QR content goes in via textContent) */
+  /**
+   * Append children to an element; nested arrays recurse, falsy values are skipped,
+   * strings become text nodes (XSS-safe for QR payloads).
+   * @param {Element} el - target element
+   * @param {Array} kids - child nodes / strings / arrays of the same
+   */
   function append(el, kids) {
     kids.forEach(function (k) {
       if (Array.isArray(k)) return append(el, k);
@@ -34,6 +46,13 @@ applyStaticI18n();
       el.append(k.nodeType ? k : document.createTextNode(String(k)));
     });
   }
+  /**
+   * Tiny hyperscript helper: create an element, apply attrs (class, on* listeners,
+   * boolean attributes), then append the remaining arguments as children.
+   * @param {string} tag - element tag name
+   * @param {object} [attrs] - attributes; 'onX' keys become event listeners
+   * @returns {Element} the built element
+   */
   function h(tag, attrs) {
     var el = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
@@ -46,6 +65,12 @@ applyStaticI18n();
     append(el, Array.prototype.slice.call(arguments, 2));
     return el;
   }
+  /**
+   * Build an inline <svg><use> referencing a sprite symbol by name.
+   * @param {string} name - sprite id suffix (e.g. 'copy' -> #i-copy)
+   * @param {string} [cls] - extra CSS class
+   * @returns {SVGElement}
+   */
   function icon(name, cls) {
     var s = document.createElementNS(NS, 'svg');
     s.setAttribute('class', 'ic' + (cls ? ' ' + cls : ''));
@@ -55,6 +80,12 @@ applyStaticI18n();
     s.appendChild(u);
     return s;
   }
+  /**
+   * Create an SVG-namespaced element with the given attributes.
+   * @param {string} tag - SVG tag name
+   * @param {object} [attrs] - attribute map
+   * @returns {SVGElement}
+   */
   function svgEl(tag, attrs) {
     var el = document.createElementNS(NS, tag);
     Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); });
@@ -70,7 +101,19 @@ applyStaticI18n();
     stream: null, raf: 0, facing: 'environment', torchOn: false, lastMode: 'upload',
     detector: null, coarse: false, cleanup: []
   };
+  /**
+   * Read and JSON-parse a localStorage value, returning fallback on any error.
+   * @param {string} key - storage key
+   * @param {*} fallback - value when missing or unparseable
+   * @returns {*} parsed value or fallback
+   */
   function loadJSON(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
+  /**
+   * JSON-serialize and store a value in localStorage; silently ignores failures
+   * (private mode / quota).
+   * @param {string} key - storage key
+   * @param {*} val - value to persist
+   */
   function saveJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* storage unavailable */ } }
   var st = loadJSON('coderead:settings', {});
   Object.keys(S.settings).forEach(function (k) { if (typeof st[k] === 'boolean') S.settings[k] = st[k]; });
@@ -81,6 +124,10 @@ applyStaticI18n();
 
   /* ------------------------------------------------------------ small utilities */
   var toastTimer;
+  /**
+   * Show a transient toast message for ~1.9s; resets the timer on repeat calls.
+   * @param {string} msg - message text
+   */
   function toast(msg) {
     var el = $('#toast');
     el.textContent = msg;
@@ -88,8 +135,22 @@ applyStaticI18n();
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1900);
   }
+  /**
+   * Announce a message to screen readers via the live region (#srStatus).
+   * @param {string} msg - message text
+   */
   function announce(msg) { var el = $('#srStatus'); el.textContent = ''; setTimeout(function () { el.textContent = msg; }, 30); }
+  /**
+   * Copy text to the clipboard via the async Clipboard API, falling back to a
+   * hidden textarea + execCommand for older browsers. Resolves true on success.
+   * @param {string} t - text to copy
+   * @returns {Promise<boolean>} whether the copy succeeded
+   */
   function copyText(t) {
+    /**
+     * Fallback copy path: focus a hidden textarea and use document.execCommand.
+     * @returns {boolean} whether the copy succeeded
+     */
     var legacy = function () {
       var ta = h('textarea', { style: 'position:fixed;opacity:0;top:0;left:0' });
       ta.value = t; document.body.append(ta); ta.select();
@@ -99,7 +160,19 @@ applyStaticI18n();
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return legacy(); });
     return Promise.resolve(legacy());
   }
+  /**
+   * Copy text and show a toast confirming (or reporting failure of) the copy.
+   * @param {string} t - text to copy
+   * @param {string} [msg] - success message override
+   */
   function copyWithToast(t, msg) { copyText(t).then(function (ok) { toast(ok ? (msg || t('toast.copied')) : t('toast.copyFail')); }); }
+  /**
+   * Trigger a browser download of a Blob via a temporary anchor element;
+   * revokes the object URL after 4s.
+   * @param {string} name - file name
+   * @param {string} mime - MIME type
+   * @param {string|Blob} content - file contents
+   */
   function download(name, mime, content) {
     var url = URL.createObjectURL(new Blob([content], { type: mime }));
     var a = h('a', { href: url, download: name });
@@ -107,9 +180,17 @@ applyStaticI18n();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
   var actx;
+  /**
+   * Create/resume the shared AudioContext; must be called from a user gesture
+   * (autoplay policy). No-op when Web Audio is unavailable.
+   */
   function primeAudio() {
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { /* no audio */ }
   }
+  /**
+   * Success feedback after a scan: short sine beep and vibration, each gated by
+   * the user's settings; all failures are swallowed.
+   */
   function feedback() {
     if (S.settings.beep && actx) {
       try {
@@ -121,6 +202,12 @@ applyStaticI18n();
     }
     if (S.settings.vibrate && navigator.vibrate) { try { navigator.vibrate(45); } catch (e) { /* ignore */ } }
   }
+  /**
+   * Relative timestamp ('just now', '5 min ago', ...) via Intl.RelativeTimeFormat;
+   * falls back to a locale date beyond ~14 days.
+   * @param {number} ts - epoch milliseconds
+   * @returns {string}
+   */
   function ago(ts) {
     var s = (Date.now() - ts) / 1000;
     if (s < 45) return t('time.justNow');
@@ -130,6 +217,11 @@ applyStaticI18n();
     if (s < 86400 * 14) return rtf.format(-Math.round(s / 86400), 'day');
     return new Date(ts).toLocaleDateString();
   }
+  /**
+   * UTF-8 encode a string to bytes (TextEncoder).
+   * @param {string} s
+   * @returns {Uint8Array}
+   */
   function enc(s) { return new TextEncoder().encode(s); }
 
   /* ------------------------------------------------------------ idle code visuals */
@@ -173,6 +265,10 @@ applyStaticI18n();
   var EAN_PARITY = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
   var EAN_DEMO = '5901234123457';
 
+  /**
+   * Render the static QR_ROWS bitmap as a crisp SVG <path>.
+   * @returns {SVGElement} the <svg> element
+   */
   function qrSvg() {
     var n = QR_ROWS.length, d = '', y, x;
     for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (QR_ROWS[y].charAt(x) === '1') d += 'M' + x + ' ' + y + 'h1v1h-1z';
@@ -180,12 +276,22 @@ applyStaticI18n();
     svg.appendChild(svgEl('path', { d: d, fill: 'currentColor' }));
     return svg;
   }
+  /**
+   * Encode a 13-digit EAN number into the 95-module bit string
+   * (start guard + L/G left digits + center guard + R right digits + end guard).
+   * @param {string} digits - 13-digit EAN-13 string
+   * @returns {string} '0'/'1' module pattern
+   */
   function eanBits(digits) {
     var parity = EAN_PARITY[+digits.charAt(0)] || EAN_PARITY[0], left = '', right = '', i;
     for (i = 1; i <= 6; i++) left += (parity.charAt(i - 1) === 'L' ? EAN_L : EAN_G)[+digits.charAt(i)];
     for (i = 7; i <= 12; i++) right += EAN_R[+digits.charAt(i)];
     return '101' + left + '01010' + right + '101';
   }
+  /**
+   * Render the demo EAN-13 as a barcode SVG with taller guard bars.
+   * @returns {SVGElement} the <svg> element
+   */
   function barcodeSvg() {
     var bits = eanBits(EAN_DEMO), svg = svgEl('svg', { viewBox: '-9 0 113 58', preserveAspectRatio: 'xMidYMid meet', 'shape-rendering': 'crispEdges' });
     var d = '';
@@ -200,12 +306,21 @@ applyStaticI18n();
 
   var glyph = $('#glyph'), vf = document.querySelector('.vf');
   var swapBtns = document.querySelectorAll('.vf-swap button'), swapTimer = 0;
+  /**
+   * Swap the idle-stage code visual between QR and barcode, update the toggle
+   * buttons' aria-pressed, and optionally persist the choice.
+   * @param {string} kind - 'qr' | 'barcode'
+   * @param {boolean} [remember] - persist to coderead:codeKind
+   */
   function paintCode(kind, remember) {
     vf.setAttribute('data-kind', kind);
     glyph.replaceChildren(kind === 'barcode' ? barcodeSvg() : qrSvg());
     Array.prototype.forEach.call(swapBtns, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-kind') === kind)); });
     if (remember) { try { localStorage.setItem('coderead:codeKind', kind); } catch (e) { /* ignore */ } }
   }
+  /**
+   * Stop the idle auto-swap interval (if running) so manual picks stick.
+   */
   function stopSwap() { if (swapTimer) { clearInterval(swapTimer); swapTimer = 0; } }
   Array.prototype.forEach.call(swapBtns, function (b) {
     b.addEventListener('click', function () { stopSwap(); paintCode(b.getAttribute('data-kind'), true); });
@@ -223,6 +338,12 @@ applyStaticI18n();
   /* ------------------------------------------------------------ barcode decoding */
   var zxLib = null, zxLoad = null;
   var BC_FORMATS = ['EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'CODE_128', 'CODE_39', 'CODE_93', 'ITF', 'CODABAR'];
+  /**
+   * Lazy-load the ZXing UMD bundle from jsDelivr once; caches the promise and
+   * the library. On failure marks S.barcodeUnavailable so ZXing passes stop
+   * running. Resolves the ZXing namespace.
+   * @returns {Promise<object>} ZXing library
+   */
   function loadZXing() {
     if (zxLib) return Promise.resolve(zxLib);
     if (zxLoad) return zxLoad;
@@ -236,6 +357,13 @@ applyStaticI18n();
     }).catch(function (e) { zxLoad = null; S.barcodeUnavailable = true; throw e; });
     return zxLoad;
   }
+  /**
+   * Approximate the barcode's bounding quad (normalized 0-1 coords) from the
+   * decoder's result points, padded generously; falls back to the full frame.
+   * @param {object} res - ZXing Result
+   * @param {HTMLCanvasElement} cv - source canvas (for pixel dims)
+   * @returns {Array<Array<number>>} four [x,y] corner points
+   */
   function barcodeQuad(res, cv) {
     var pts = (res.getResultPoints && res.getResultPoints()) || [], xs = [], ys = [], i;
     for (i = 0; i < pts.length; i++) { xs.push(pts[i].getX()); ys.push(pts[i].getY()); }
@@ -243,10 +371,19 @@ applyStaticI18n();
     var W = cv.width, H = cv.height;
     var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     var padX = Math.max(W * 0.02, (x1 - x0) * 0.05), padY = Math.max(H * 0.06, (y1 - y0) * 0.55);
+    /**
+     * Clamp a normalized coordinate into [0,1] for the quad math.
+     */
     var cl = function (v) { return Math.min(1, Math.max(0, v)); };
     var a = cl((x0 - padX) / W), b = cl((y0 - padY) / H), c = cl((x1 + padX) / W), e = cl((y1 + padY) / H);
     return [[a, b], [c, b], [c, e], [a, e]];
   }
+  /**
+   * Decode 1-D barcodes in a canvas via ZXing (hinted to common retail formats).
+   * Returns null when nothing decodes or ZXing failed to load.
+   * @param {HTMLCanvasElement} cv - image to scan
+   * @returns {Promise<object|null>} normalized hit {text, bytes, note, pts} or null
+   */
   function barcodeRead(cv) {
     return loadZXing().then(function (ZX) {
       var hints = new Map();
@@ -269,11 +406,22 @@ applyStaticI18n();
       return { text: text, bytes: enc(text), version: null, note: t('note.barcode', { format: name.replace(/_/g, ' ') }), pts: barcodeQuad(res, cv) };
     });
   }
+  /**
+   * Return a 90°-rotated copy of the canvas — some barcodes only decode upright.
+   * @param {HTMLCanvasElement} cv
+   * @returns {HTMLCanvasElement}
+   */
   function rotatedCopy(cv) {
     var c = mkCanvas(cv.height, cv.width), x = c.getContext('2d');
     x.translate(c.width / 2, c.height / 2); x.rotate(Math.PI / 2); x.drawImage(cv, -cv.width / 2, -cv.height / 2);
     return c;
   }
+  /**
+   * Try ZXing on the frame, then on a rotated copy; remaps the rotated hit's
+   * quad points back into the original orientation. Never rejects.
+   * @param {HTMLCanvasElement} cv
+   * @returns {Promise<Array>} zero or more hits
+   */
   function decodeBarcodes(cv) {
     return barcodeRead(cv).then(function (hit) {
       if (hit) return [hit];
@@ -286,12 +434,36 @@ applyStaticI18n();
   }
 
   /* ------------------------------------------------------------ decoding */
+  /**
+   * Compute pixel dims preserving aspect ratio, capped at max on the long side.
+   * @param {number} w - source width
+   * @param {number} hh - source height
+   * @param {number} max - max long-side pixels
+   * @returns {{w:number,h:number}}
+   */
   function fit(w, hh, max) { var s = Math.min(1, max / Math.max(w, hh)); return { w: Math.max(1, Math.round(w * s)), h: Math.max(1, Math.round(hh * s)) }; }
+  /**
+   * Create a canvas element with the given backing size.
+   * @param {number} w
+   * @param {number} hh
+   * @returns {HTMLCanvasElement}
+   */
   function mkCanvas(w, hh) { var c = document.createElement('canvas'); c.width = w; c.height = hh; return c; }
+  /**
+   * Yield to the event loop (setTimeout 0) so decode loops stay responsive.
+   * @returns {Promise<void>}
+   */
   function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
 
   // jsQR gives raw bytes for byte-mode segments; try strict UTF-8 first, then
   // legacy Japanese/Western encodings so old QR codes still show readable text.
+  /**
+   * Turn a jsQR result into display text: strict UTF-8 first, then legacy
+   * Shift_JIS / Windows-1252 for old byte-mode QRs; records a note about the
+   * fallback encoding used.
+   * @param {object} c - jsQR result
+   * @returns {{text:string,bytes:Uint8Array,note:string}}
+   */
   function decodeText(c) {
     var text = c.data || '', bytes = c.binaryData ? Uint8Array.from(c.binaryData) : enc(text), note = '';
     if (c.binaryData && c.binaryData.length) {
@@ -309,6 +481,14 @@ applyStaticI18n();
   }
 
   // Paint a white box over an already-found code so the scanner can look for the next one.
+  /**
+   * Paint a white polygon (25% padded) over found codes in ImageData so the
+   * scanner can find the *next* code — scan-and-repeat for multi-QR frames.
+   * @param {Uint8ClampedArray} data - RGBA pixel data, modified in place
+   * @param {number} w - image width in px
+   * @param {number} hh - image height in px
+   * @param {Array} pts - four normalized [x,y] corners
+   */
   function maskQuad(data, w, hh, pts) {
     var cx = 0, cy = 0, i;
     pts.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= 4; cy /= 4;
@@ -330,6 +510,18 @@ applyStaticI18n();
   }
 
   // Scan one region of the preview canvas at a chosen output size, finding every code in it.
+  /**
+   * Extract a sub-rectangle of the preview canvas at ~outMax px, mask out
+   * previously found codes, then repeatedly jsQR-scan (max 12) collecting every
+   * code; yields via tick() between passes. Coordinates are normalized back to
+   * the full preview canvas.
+   * @param {HTMLCanvasElement} pc - preview canvas
+   * @param {{x:number,y:number,w:number,h:number}} rg - source rect in canvas px
+   * @param {number} outMax - target max dimension of the scan canvas
+   * @param {Array} masks - normalized quads to white-out first
+   * @param {boolean} smooth - image smoothing on/off
+   * @returns {Promise<Array>} found codes
+   */
   function scanRegion(pc, rg, outMax, masks, smooth) {
     var sc = outMax / Math.max(rg.w, rg.h);
     var ow = Math.max(1, Math.round(rg.w * sc)), oh = Math.max(1, Math.round(rg.h * sc));
@@ -342,6 +534,10 @@ applyStaticI18n();
       maskQuad(data, ow, oh, m.map(function (p) { return [(p[0] * pc.width - rg.x) * ow / rg.w, (p[1] * pc.height - rg.y) * oh / rg.h]; }));
     });
     var found = [];
+    /**
+     * Recursive jsQR pass: decode once, record, mask, yield, repeat — up to 12
+     * codes per region.
+     */
     return (function loop(n) {
       if (n >= 12) return Promise.resolve(found);
       var r = jsQR(data, ow, oh, { inversionAttempts: 'attemptBoth' });
@@ -357,9 +553,20 @@ applyStaticI18n();
     })(0);
   }
 
+  /**
+   * Average of a code's four corner points (normalized coords).
+   * @param {object} c - code with pts
+   * @returns {Array<number>} [x, y]
+   */
   function centroid(c) { var s = [0, 0]; c.pts.forEach(function (p) { s[0] += p[0]; s[1] += p[1]; }); return [s[0] / 4, s[1] / 4]; }
   // Drop near-duplicate detections (same text within ~10% of frame diagonal)
   // and order results top-to-bottom, left-to-right for display and numbering.
+  /**
+   * Deduplicate near-identical detections (same text, centroid within ~10% of
+   * frame diagonal) and sort top-to-bottom, left-to-right for display order.
+   * @param {Array} codes
+   * @returns {Array} sorted, deduped codes
+   */
   function tidy(codes) {
     var out = [];
     codes.forEach(function (c) {
@@ -372,6 +579,14 @@ applyStaticI18n();
     return out;
   }
 
+  /**
+   * Draw a video/image source onto a white-backed preview canvas capped at
+   * 1600px, preserving aspect ratio.
+   * @param {CanvasImageSource} src - video element, bitmap or image
+   * @param {number} sw - source width
+   * @param {number} sh - source height
+   * @returns {HTMLCanvasElement}
+   */
   function makePreview(src, sw, sh) {
     var b = fit(sw, sh, 1600), pc = mkCanvas(b.w, b.h), x = pc.getContext('2d', { willReadFrequently: true });
     x.fillStyle = '#fff'; x.fillRect(0, 0, b.w, b.h);
@@ -382,6 +597,14 @@ applyStaticI18n();
   // Detection cascade, cheapest first: native BarcodeDetector pass, then jsQR
   // at full resolution, then progressively downscaled passes, quadrant crops
   // (small codes in a corner), and finally 1-D barcodes via ZXing.
+  /**
+   * Detection cascade, cheapest first: native BarcodeDetector pass, then jsQR
+   * at full resolution, downscaled passes, quadrant crops, and finally ZXing
+   * 1-D barcodes. Stops early once any code is found per stage; result is
+   * tidied. Never rejects.
+   * @param {HTMLCanvasElement} pc - preview canvas
+   * @returns {Promise<Array>} sorted codes
+   */
   function decodePreview(pc) {
     var W = pc.width, H = pc.height, big = Math.max(W, H), codes = [], full = { x: 0, y: 0, w: W, h: H };
     var step0 = Promise.resolve();
@@ -393,6 +616,9 @@ applyStaticI18n();
         });
       }).catch(function () { S.detector = null; });
     }
+    /**
+     * Merge a scan stage's results into the running code list.
+     */
     var add = function (list) { codes = codes.concat(list); };
     return step0
       .then(function () { return scanRegion(pc, full, big, codes.map(function (c) { return c.pts; }), true).then(add); })
@@ -422,7 +648,17 @@ applyStaticI18n();
 
   // Prefer createImageBitmap (honours EXIF orientation via 'from-image'); fall
   // back to <img> for browsers lacking it or formats it rejects (e.g. SVG).
+  /**
+   * Decode an image File to a drawable source. Prefers createImageBitmap
+   * (honours EXIF orientation); falls back to <img> for unsupported formats.
+   * @param {File} file
+   * @returns {Promise<{src:CanvasImageSource,w:number,h:number,bmp?:ImageBitmap}>}
+   */
   function loadBitmap(file) {
+    /**
+     * Fallback image decode path via an <img> element and object URL.
+     * @returns {Promise<{src:HTMLImageElement,w:number,h:number}>}
+     */
     var viaImg = function () {
       return new Promise(function (res, rej) {
         var url = URL.createObjectURL(file), img = new Image();
@@ -438,15 +674,42 @@ applyStaticI18n();
   }
 
   /* ------------------------------------------------------------ stage state + preview */
+  /**
+   * Set the stage's data-state attribute ('idle' | 'live' | 'preview').
+   * @param {string} s
+   */
   function setState(s) { stage.dataset.state = s; }
+  /**
+   * Toggle the busy spinner overlay and optionally its label.
+   * @param {boolean} on
+   * @param {string} [text]
+   */
   function showBusy(on, text) { $('#busy').hidden = !on; if (text) $('#busyText').textContent = text; }
+  /**
+   * Hide the 'no code found' panel.
+   */
   function hideNoFind() { $('#nofind').hidden = true; }
+  /**
+   * Show the 'no code found' panel with a title and explanation.
+   * @param {string} title
+   * @param {string} text
+   */
   function showNoFind(title, text) { $('#nfTitle').textContent = title; $('#nfText').textContent = text; $('#nofind').hidden = false; }
+  /**
+   * Run registered cleanup callbacks (e.g. TOTP timers), reset item state and
+   * empty the results area.
+   */
   function clearResults() {
     S.cleanup.forEach(function (f) { f(); }); S.cleanup = [];
     S.items = []; $('#results').hidden = true; $('#results').replaceChildren(); $('#empty').hidden = false;
   }
 
+  /**
+   * Render the preview canvas plus an SVG overlay of detected-code quads
+   * (clickable/keyboard-selectable, numbered tags when multiple).
+   * @param {HTMLCanvasElement} pc
+   * @param {Array} codes
+   */
   function showPreview(pc, codes) {
     S.pc = pc;
     pv.style.setProperty('--ar', pc.width + '/' + pc.height);
@@ -470,11 +733,19 @@ applyStaticI18n();
     });
     pv.replaceChildren(pc, svg);
   }
+  /**
+   * Toggle the 'on' class on overlay quads to reflect S.active selection.
+   */
   function markQuad() {
     pv.querySelectorAll('.quad').forEach(function (q) { q.classList.toggle('on', +q.getAttribute('data-i') === S.active); });
   }
 
   /* ------------------------------------------------------------ result pipeline */
+  /**
+   * Prepend a scan to history (deduped by text, capped at 50) when saving is
+   * enabled and the payload type allows it; persists and updates the badge.
+   * @param {object} item - {text, result, ...}
+   */
   function addHistory(item) {
     var r = item.result;
     if (!S.settings.save || r.noHistory || !item.text) return;
@@ -485,6 +756,12 @@ applyStaticI18n();
     renderHistoryBadge();
   }
 
+  /**
+   * Parse every detected code via QRParse, record history, render results and
+   * announce the outcome to screen readers; scrolls output into view if needed.
+   * @param {Array} list - raw codes {text, bytes, version, note}
+   * @param {string} source - 'scan' | 'history' | 'text'
+   */
   function showItems(list, source) {
     S.items = list.map(function (c) { return { text: c.text, bytes: c.bytes || enc(c.text), version: c.version || null, note: c.note || '', result: QRParse.parse(c.text) }; });
     S.active = 0; S.source = source;
@@ -496,11 +773,22 @@ applyStaticI18n();
     if (out.getBoundingClientRect().top > window.innerHeight * 0.55) out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
 
+  /**
+   * Select the i-th detected code in the multi-code view.
+   * @param {number} i - index into S.items
+   */
   function select(i) {
     if (i === S.active) return;
     S.active = i; markQuad(); renderResults(false);
   }
 
+  /**
+   * End a scan: show preview overlay, then either the 'not found' panel or the
+   * parsed result ticket(s). Plays success feedback on hits.
+   * @param {HTMLCanvasElement} pc
+   * @param {Array} codes
+   * @param {string} [label] - source label shown in the info line
+   */
   function finish(pc, codes, label) {
     showBusy(false);
     showPreview(pc, codes);
@@ -518,6 +806,12 @@ applyStaticI18n();
     showItems(codes, 'scan');
   }
 
+  /**
+   * Handle an uploaded/dropped/pasted image file: type-check (MIME + extension
+   * fallback), decode, preview and run the detection cascade. Stale async
+   * results are discarded via the scanId generation counter.
+   * @param {File} file
+   */
   function handleFile(file) {
     if (!file) return;
     // MIME type check plus extension fallback — some platforms report no
@@ -542,18 +836,35 @@ applyStaticI18n();
     });
   }
 
+  /**
+   * Present pasted/shared text directly as a scan result (no image decoding).
+   * @param {string} t - raw payload text
+   * @param {string} source - 'text' | 'history'
+   */
   function showText(t, source) {
     S.scanId++; stopCamera(); setState('idle'); hideNoFind(); showBusy(false);
     showItems([{ text: t, bytes: enc(t) }], source);
   }
 
+  /**
+   * Return the stage to the idle state: stop camera, clear results/preview.
+   */
   function resetToIdle() {
     S.scanId++; stopCamera(); setState('idle'); hideNoFind(); showBusy(false); clearResults(); pv.replaceChildren();
     $('#camErr').hidden = true;
   }
 
   /* ------------------------------------------------------------ live camera */
+  /**
+   * Update the live-camera status line.
+   * @param {string} t - status text
+   */
   function setLive(t) { $('#liveStatus').textContent = t; }
+  /**
+   * Map a getUserMedia error (or missing API) to a localized, actionable
+   * message mentioning the fallback options.
+   * @param {DOMException} [e]
+   */
   function camError(e) {
     var alt = S.coarse ? t('idle.photo') + ' ' + t('common.or') + ' ' + t('idle.upload') : t('idle.upload');
     var name = e && e.name, msg;
@@ -565,6 +876,10 @@ applyStaticI18n();
     var el = $('#camErr'); el.textContent = msg; el.hidden = false;
   }
 
+  /**
+   * Request the rear camera (ideal 1920x1080), wire torch/zoom/flip controls
+   * from track capabilities, and start the scan loop on play.
+   */
   function startCamera() {
     S.lastMode = 'camera'; primeAudio();
     $('#camErr').hidden = true;
@@ -592,6 +907,9 @@ applyStaticI18n();
     }).catch(function (e) { setState('idle'); camError(e); });
   }
 
+  /**
+   * Stop all camera tracks, cancel the scan rAF loop and clear the video source.
+   */
   function stopCamera() {
     cancelAnimationFrame(S.raf); S.raf = 0;
     if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
@@ -605,9 +923,18 @@ applyStaticI18n();
   //   3. ZXing barcode reader every 5th frame (slower, so it's rationed)
   // A hit triggers captureAndRead, which grabs a full-res still and decodes
   // it properly for the preview/result screen.
+  /**
+   * Camera scan loop via rAF, throttled to ~10fps on a <=960px downsampled
+   * frame: native BarcodeDetector first, else jsQR every frame, else ZXing
+   * every 5th frame. Any hit triggers captureAndRead.
+   */
   function loopStart() {
     var work = mkCanvas(2, 2), wx = work.getContext('2d', { willReadFrequently: true });
     var last = 0, frame = 0, busy = false;
+    /**
+     * Single rAF iteration: throttle, downsample, run the detector cascade.
+     * @param {number} ts - rAF timestamp
+     */
     (function tickLoop(ts) {
       if (!S.stream) return;
       S.raf = requestAnimationFrame(tickLoop);
@@ -637,6 +964,11 @@ applyStaticI18n();
 
   // Called when the live loop (or the shutter button) spots a code: capture
   // a full-resolution frame, decode all codes in it, and move to preview.
+  /**
+   * Capture a full-resolution frame and run the full decode cascade on it;
+   * moves to preview on success or shows a miss toast for manual shots.
+   * @param {boolean} manual - true when triggered by the shutter button
+   */
   function captureAndRead(manual) {
     if (S.reading || !S.stream || !video.videoWidth) return;
     S.reading = true;
@@ -653,10 +985,25 @@ applyStaticI18n();
   /* ------------------------------------------------------------ JSON rendering */
   // Hand-rolled JSON scanner (not JSON.parse) so the tree view can keep key
   // order, raw number literals and positions for highlighting.
+  /**
+   * Hand-rolled JSON scanner producing a node tree that preserves key order and
+   * raw literals (numbers stay unparsed) for the collapsible tree view.
+   * @param {string} src - valid JSON text
+   * @returns {object} root node {t:'obj'|'arr'|'str'|'num'|'bool'|'null', ...}
+   */
   function parseJSONNodes(src) {
     var i = 0;
+    /**
+     * Skip insignificant whitespace, advancing the shared cursor.
+     */
     var ws = function () { while (i < src.length && /\s/.test(src[i])) i++; };
+    /**
+     * Consume a JSON string literal (with escapes) and return its raw source slice.
+     */
     var str = function () { var s = i; i++; while (i < src.length && src[i] !== '"') { if (src[i] === '\\') i++; i++; } i++; return src.slice(s, i); };
+    /**
+     * Recursive-descent parse of one JSON value at the cursor.
+     */
     var val = function () {
       ws();
       var c = src[i], kids = [];
@@ -680,6 +1027,12 @@ applyStaticI18n();
     return val();
   }
 
+  /**
+   * Render a scalar JSON node as a syntax-colored span; string values that look
+   * like http(s) URLs become clickable links.
+   * @param {object} n - leaf node
+   * @returns {Element}
+   */
   function jsonLeaf(n) {
     var cls = { str: 'js', num: 'jn', bool: 'jb', null: 'jz' }[n.t];
     if (n.t === 'str') {
@@ -688,6 +1041,15 @@ applyStaticI18n();
     }
     return h('span', { class: cls }, n.raw);
   }
+  /**
+   * Render a JSON node as a row or a collapsible <details> subtree; 'last' marks
+   * the final child to suppress its trailing comma.
+   * @param {object} node - parsed node
+   * @param {string|null} key - object key or null for array items/root
+   * @param {boolean} last - is the last child (no trailing comma)
+   * @param {number} depth - nesting level (controls initial open state)
+   * @returns {Element}
+   */
   function jsonTree(node, key, last, depth) {
     var prefix = key !== null ? [h('span', { class: 'jk' }, key), h('span', { class: 'jp' }, ': ')] : [];
     var comma = last ? '' : ',';
@@ -702,6 +1064,12 @@ applyStaticI18n();
     );
     return det;
   }
+  /**
+   * Syntax-highlight formatted JSON text into a document fragment using one
+   * regex pass (strings, keywords, numbers, punctuation).
+   * @param {string} text
+   * @returns {DocumentFragment}
+   */
   function highlightJSON(text) {
     var frag = document.createDocumentFragment(), re = /("(?:\\.|[^"\\])*")(\s*:)?|\b(?:true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}\[\],:]/g, last = 0, m;
     while ((m = re.exec(text))) {
@@ -715,6 +1083,12 @@ applyStaticI18n();
     if (last < text.length) frag.append(text.slice(last));
     return frag;
   }
+  /**
+   * Build the interactive JSON result view: tree/formatted toggle,
+   * expand/collapse-all and a copy button, plus key/depth stats.
+   * @param {object} r - result with view {value,text,stats}
+   * @returns {Element}
+   */
   function jsonView(r) {
     var v = r.view, mode = 'tree', st = v.stats;
     var body = h('div');
@@ -724,6 +1098,9 @@ applyStaticI18n();
     var expand = h('button', { class: 'btn ghost sm', type: 'button' }, t('json.expandAll'));
     var collapse = h('button', { class: 'btn ghost sm', type: 'button' }, t('json.collapseAll'));
     var copy = h('button', { class: 'btn soft sm', type: 'button', onclick: function () { copyWithToast(v.text, t('json.copied')); } }, icon('copy'), t('toast.copied'));
+    /**
+     * Re-render the JSON view body for the current mode (tree vs formatted).
+     */
     function draw() {
       b1.setAttribute('aria-pressed', mode === 'tree'); b2.setAttribute('aria-pressed', mode === 'text');
       expand.hidden = collapse.hidden = mode !== 'tree';
@@ -748,6 +1125,12 @@ applyStaticI18n();
   }
 
   /* ------------------------------------------------------------ other views */
+  /**
+   * Render a parsed URL as a colored protocol + userinfo + host + path line,
+   * with an assumed-https/hostnote hint when relevant.
+   * @param {object} v - view model from QRParse
+   * @returns {Element}
+   */
   function urlView(v) {
     var box = h('div', { class: 'urlview' });
     box.append(h('span', { class: 'u-proto ' + (v.protocol === 'https:' ? 'ok' : v.protocol === 'http:' ? 'bad' : '') }, v.protocol + '//'));
@@ -758,12 +1141,23 @@ applyStaticI18n();
     var note = v.assumed ? t('url.assumed') : v.web ? t('url.hostnote') : '';
     return h('div', null, box, note && h('p', { class: 'url-note' }, note));
   }
+  /**
+   * Render a string matrix as an HTML table (first row = header).
+   * @param {Array<Array<string>>} rows
+   * @returns {Element}
+   */
   function tableView(rows) {
     var head = rows[0];
     return h('div', { class: 'tbl' }, h('table', null,
       h('thead', null, h('tr', null, head.map(function (c) { return h('th', { scope: 'col' }, c); }))),
       h('tbody', null, rows.slice(1).map(function (r) { return h('tr', null, r.map(function (c) { return h('td', null, c); })); }))));
   }
+  /**
+   * Build the live TOTP widget: current code, copy button and a countdown ring;
+   * registers a 1s interval in S.cleanup so it stops on re-render.
+   * @param {object} v - {secret, algorithm, digits, period}
+   * @returns {Element}
+   */
   function totpView(v) {
     var C = 2 * Math.PI * 19;
     var codeEl = h('span', null, '------');
@@ -776,6 +1170,9 @@ applyStaticI18n();
       h('div', { class: 'totp-code' }, h('small', null, t('totp.current')), codeEl),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('totp.copyAria'), onclick: function () { if (cur) copyWithToast(cur, t('totp.copied')); } }, icon('copy')),
       h('div', { class: 'ring', 'aria-hidden': 'true' }, ring, secs));
+    /**
+     * Refresh the TOTP code, seconds-left label and ring offset.
+     */
     function update() {
       QRParse.totp(v.secret, { period: v.period, digits: v.digits, algorithm: v.algorithm }).then(function (r) {
         cur = r.code;
@@ -789,6 +1186,11 @@ applyStaticI18n();
     S.cleanup.push(function () { clearInterval(id); });
     return wrap;
   }
+  /**
+   * Dispatch to the right view renderer by r.view.kind.
+   * @param {object} r - result object
+   * @returns {Element|null}
+   */
   function viewEl(r) {
     var v = r.view;
     switch (v.kind) {
@@ -803,6 +1205,12 @@ applyStaticI18n();
     return null;
   }
 
+  /**
+   * Render one label/value row: secrets get a show/hide eye toggle, hrefs become
+   * links, everything gets a copy button.
+   * @param {object} f - field {label, value, mono, kind, href}
+   * @returns {Element}
+   */
   function fieldRow(f) {
     var dd = h('dd', { class: (f.mono ? 'mono' : '') + (f.kind === 'block' ? ' block' : '') });
     var tools = h('dd', { class: 'tools' });
@@ -826,8 +1234,19 @@ applyStaticI18n();
     tools.append(cb);
     return h('div', { class: 'row' }, h('dt', null, f.label), dd, tools);
   }
+  /**
+   * Render a <dl> of field rows.
+   * @param {Array} fields
+   * @returns {Element}
+   */
   function fieldList(fields) { return h('dl', { class: 'kv' }, fields.map(fieldRow)); }
 
+  /**
+   * Compose the 'Details' tab body: type-specific view plus field list, with
+   * special layouts for JWT (decoded JSON) and URL (params + fields).
+   * @param {object} r - result object
+   * @returns {Element}
+   */
   function detailsPanel(r) {
     var wrap = h('div'), view = r.view ? viewEl(r) : null, fields = r.fields.length ? fieldList(r.fields) : null;
     if (r.type === 'jwt') {
@@ -848,6 +1267,11 @@ applyStaticI18n();
     return wrap;
   }
 
+  /**
+   * Format bytes as a classic hex+ASCII dump, capped at 512 bytes.
+   * @param {Uint8Array} bytes
+   * @returns {string}
+   */
   function hexdump(bytes) {
     var n = Math.min(bytes.length, 512), lines = [];
     for (var o = 0; o < n; o += 16) {
@@ -859,12 +1283,25 @@ applyStaticI18n();
     if (bytes.length > n) lines.push(t('raw.more', { n: bytes.length - n }));
     return lines.join('\n');
   }
+  /**
+   * Build a titled raw-text block with a copy button and <pre>.
+   * @param {string} title
+   * @param {string} text
+   * @param {string} [copyMsg]
+   * @returns {Array<Element>}
+   */
   function rawBlock(title, text, copyMsg) {
     return [
       h('div', { class: 'rawhead' }, h('h3', null, title), h('button', { class: 'btn ghost sm', type: 'button', onclick: function () { copyWithToast(text, copyMsg || t('toast.copied')); } }, icon('copy'), t('toast.copied'))),
       h('pre', { class: 'codeblock' }, text)
     ];
   }
+  /**
+   * Build the 'Raw' tab: scanned text, alternate decodings, and a hexdump of
+   * the payload bytes with metadata.
+   * @param {object} item - scan item {text, bytes, version, note, result}
+   * @returns {Element}
+   */
   function rawPanel(item) {
     var r = item.result, wrap = h('div');
     append(wrap, rawBlock(r.encodedAs ? t('raw.scannedAs', { enc: r.encodedAs }) : t('raw.scanned'), item.text, t('raw.textCopied')));
@@ -875,6 +1312,11 @@ applyStaticI18n();
   }
 
   /* ------------------------------------------------------------ ticket */
+  /**
+   * Render a result action as a link (href), download button, or copy button.
+   * @param {object} a - action {id,label,icon,href,copy,download,primary,external}
+   * @returns {Element}
+   */
   function actionEl(a) {
     var cls = 'btn ' + (a.primary ? 'primary' : 'soft');
     if (a.href) return h('a', { class: cls, href: a.href, target: a.external ? '_blank' : null, rel: a.external ? 'noopener noreferrer' : null }, icon(a.icon), a.label);
@@ -883,6 +1325,13 @@ applyStaticI18n();
     return h('button', { class: cls, type: 'button', onclick: fn }, icon(a.icon), a.label);
   }
 
+  /**
+   * Build the full result 'ticket' card: header with pills, action buttons,
+   * warnings, and a Details/Raw tab switcher.
+   * @param {object} item - scan item
+   * @param {boolean} animate - enable entrance animation
+   * @returns {Element}
+   */
   function ticket(item, animate) {
     var r = item.result, mode = 'details';
     var pills = [h('span', { class: 'pill' }, icon(r.icon), r.label)];
@@ -900,6 +1349,9 @@ applyStaticI18n();
     var tD = h('button', { type: 'button', 'aria-pressed': 'true' }, t('act.details'));
     var tR = h('button', { type: 'button', 'aria-pressed': 'false' }, t('act.raw'));
     var detailsEl = detailsPanel(r), rawEl = null;
+    /**
+     * Switch the ticket body between the Details and Raw panels.
+     */
     function draw() {
       tD.setAttribute('aria-pressed', mode === 'details'); tR.setAttribute('aria-pressed', mode === 'raw');
       if (mode === 'details') content.replaceChildren(detailsEl);
@@ -922,6 +1374,11 @@ applyStaticI18n();
       h('div', { class: 't-body' }, warns, h('div', { class: 'tabs' }, tD, tR), content));
   }
 
+  /**
+   * Re-render the results area: optional multi-code chip selector plus the
+   * active ticket. Clears registered cleanup callbacks first.
+   * @param {boolean} animate
+   */
   function renderResults(animate) {
     S.cleanup.forEach(function (f) { f(); }); S.cleanup = [];
     var box = $('#results'), parts = [];
@@ -937,9 +1394,16 @@ applyStaticI18n();
 
   /* ------------------------------------------------------------ history sheet */
   var sheet = $('#sheet');
+  /**
+   * Update the history button's count badge (99+ cap, hidden when empty).
+   */
   function renderHistoryBadge() {
     var c = $('#histCount'); c.textContent = S.history.length > 99 ? '99+' : S.history.length; c.hidden = !S.history.length;
   }
+  /**
+   * Rebuild the history list items (open / delete buttons), empty state and
+   * export/clear button disabled state.
+   */
   function renderHistory() {
     var list = $('#histList');
     list.replaceChildren.apply(list, S.history.map(function (x) {
@@ -954,6 +1418,11 @@ applyStaticI18n();
     $('#histEmpty').hidden = S.history.length > 0;
     $('#expJson').disabled = $('#expCsv').disabled = $('#clearAll').disabled = !S.history.length;
   }
+  /**
+   * Escape one value for CSV output (quote when it contains , " or newline).
+   * @param {*} s
+   * @returns {string}
+   */
   function csvCell(s) { s = String(s == null ? '' : s); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
   var sheetSettings = $('#sheetSettings');
   $('#btnHistory').addEventListener('click', function () { renderHistory(); sheet.showModal(); });
@@ -1001,10 +1470,17 @@ applyStaticI18n();
     var track = S.stream && S.stream.getVideoTracks()[0];
     if (track) track.applyConstraints({ advanced: [{ zoom: parseFloat(e.target.value) }] }).catch(function () {});
   });
+  /**
+   * Localized aria-label/title for the theme toggle based on current theme.
+   * @returns {string}
+   */
   function themeLabel() {
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
     return dark ? t('nav.toLight') : t('nav.toDark');
   }
+  /**
+   * Apply the current theme's label to the theme toggle button.
+   */
   function paintThemeBtn() {
     var b = $('#btnTheme');
     b.setAttribute('aria-label', themeLabel());
@@ -1024,6 +1500,11 @@ applyStaticI18n();
   window.addEventListener('pagehide', stopCamera);
 
   // drag and drop
+  /**
+   * Whether a drag event carries files; dragDepth counts nested dragenter/leave.
+   * @param {DragEvent} e
+   * @returns {boolean}
+   */
   var dragDepth = 0, hasFiles = function (e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };
   window.addEventListener('dragenter', function (e) { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
   window.addEventListener('dragover', function (e) { if (hasFiles(e)) e.preventDefault(); });
@@ -1066,6 +1547,9 @@ applyStaticI18n();
     var langFull = langBtn.querySelector('.lang-full');
     var langCode = langBtn.querySelector('.lang-code');
     var curFile = location.pathname.split('/').pop() || 'index.html';
+    /**
+     * Highlight the current language in the dropdown and update the button label.
+     */
     function markLang() {
       langItems.forEach(function (li) {
         var on = li.getAttribute('data-value') === curFile;
@@ -1073,6 +1557,9 @@ applyStaticI18n();
         if (on) { langFull.textContent = li.getAttribute('data-full'); langCode.textContent = li.getAttribute('data-code'); }
       });
     }
+    /**
+     * Close the language dropdown and reset aria-expanded.
+     */
     function closeLang() { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); }
     markLang();
     langBtn.addEventListener('click', function (e) {
@@ -1104,6 +1591,9 @@ applyStaticI18n();
   var contactStatus = document.getElementById('contactStatus');
   var cfSend = document.getElementById('cfSend');
 
+  /**
+   * Hide the contact dialog.
+   */
   function closeContact(){ if (contactSheet) contactSheet.hidden = true; }
   contactBtns.forEach(function (btn) { btn.addEventListener('click', function () {
     if (!contactSheet) return;
@@ -1118,6 +1608,11 @@ applyStaticI18n();
   if (contactForm) contactForm.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     if (cfSend.disabled) return;
+    /**
+     * Show a success/error status line inside the contact dialog.
+     * @param {string} msg
+     * @param {boolean} ok
+     */
     var status = function (msg, ok) {
       contactStatus.hidden = false;
       contactStatus.textContent = msg;
